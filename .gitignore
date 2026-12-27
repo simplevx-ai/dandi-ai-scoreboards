@@ -1,0 +1,7 @@
+# 만든 결과물·임시 파일
+*.exe
+build/
+dist/
+__pycache__/
+*.pyc
+*.log

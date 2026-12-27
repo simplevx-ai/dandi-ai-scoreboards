@@ -1,0 +1,52 @@
+<!DOCTYPE html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>단디 AI 점수판</title>
+<link rel="icon" href="logo.png"><link rel="stylesheet" href="style.css">
+<header><div class="wrap head"><strong class="brand"><img src="logo.png" alt="" width="34" height="34">단디 AI 점수판</strong><nav id="nav"></nav><span id="clock"></span></div></header>
+<main class="wrap"><div class="intro flex"><div><small id="eyebrow"></small><h1 id="title"></h1><div id="summary"></div></div>
+<div class="tools"><button id="report">CSV 저장</button><button id="refresh" class="primary">↻ 전체 갱신</button></div></div>
+<section id="economy" hidden></section><div id="notice" role="status"></div>
+<div class="grid">
+<section class="board"><div class="pad">
+<div class="flex"><h2>종목 순위 <span id="count"></span></h2><button id="watch">☆ 관심만</button></div>
+<form id="search"><input id="query" placeholder="이름 또는 코드로 검색" autocomplete="off" list="options" aria-label="종목 검색"><datalist id="options"></datalist><button>추가</button></form>
+<div class="flex"><select id="filter" aria-label="점수 선택"><option value="0">전체 점수</option><option value="8">8점 이상</option><option value="6">6점 이상</option><option value="-3">3점 이하</option></select><select id="sort" aria-label="순위 정렬"><option value="desc">점수 높은 순</option><option value="asc">점수 낮은 순</option><option value="gain">등락률 순</option><option value="up">반등 조건 순</option><option value="dn">하락 조건 순</option></select></div></div>
+<div class="columns"><span>순위</span><span>종목</span><span>일봉 종가 / 등락</span><span>AI</span></div><div id="rows"></div><div class="pad bottom"><div id="progress"></div><button id="more">다음 20종목 불러오기</button><details id="fails"><summary>조회 상태</summary><p></p></details></div></section>
+<div class="detail">
+<section class="pad" id="panel">
+<div class="flex"><div><div class="flex" style="justify-content:flex-start"><button id="star" aria-label="관심 종목 등록">☆</button><h2 id="name"></h2><small id="ticker"></small></div><div id="price">—</div></div><div class="badge" id="badge"></div></div>
+<div class="flex line"><div id="times"><button data-t="1m">1분</button><button data-t="5m">5분</button><button data-t="30m">30분</button><button data-t="4h">4시간</button><button class="on" data-t="1d">일봉</button></div><button id="auto">● 자동 갱신</button></div>
+<div id="tick"></div><div id="feed"></div><div id="ohlc"></div><div id="chart"></div>
+<div class="flex legend"><span><b>━</b> 5봉 평균　<em>━</em> 20봉 평균　▥ 거래량</span><button id="reset">차트 초기화</button></div>
+<div id="starSummary"></div><div id="trigger"></div><div id="zone"></div></section>
+<section class="pad" id="risk" hidden>
+<div class="flex"><h2>스퀴즈와 청산 위험</h2><button id="riskUpdate">다시 확인</button></div>
+<div id="volAlert" role="status"></div><div id="liqFeed"></div><div id="exitState"></div>
+<details><summary>내 포지션 · 유지증거금 도달 가격 계산</summary>
+<div class="inputs">
+<label>포지션<select id="side"><option value="1">롱</option><option value="-1">숏</option></select></label>
+<label>진입 가격<input type="number" min="0" step="any" id="entryPrice"></label>
+<label id="qtyLabel"><span>계약 수</span><input type="number" min="0" step="any" id="qty" value="1"></label>
+<label>가격 1단위당 계약 손익<input type="number" min="0" step="any" id="multi"></label>
+<label>투입 증거금 합계<input type="number" min="0" step="any" id="equity"></label>
+<label>유지증거금 합계<input type="number" min="0" step="any" id="maintenance"></label></div>
+<div id="calcResult"></div>
+<small>선형 계약 1개 포지션 가정 · 두 증거금은 동일한 결제통화로 입력하세요. 실제 강제청산가는 거래소의 증거금 구간, 수수료, 교차 담보, 펀딩 등에 따라 달라집니다.</small></details>
+</section>
+<section class="pad xbox" id="deriv" hidden><div class="flex"><h2 id="derivTitle">청산·자금 쏠림</h2><button id="derivUpdate">다시 확인</button></div><div id="kimp"></div><div id="derivBody">조회 중…</div><div id="liqLive"></div></section>
+<section class="pad" id="research">
+<div class="flex"><h2 id="fundTitle">시장 점검</h2><button id="reloadFacts">자료 갱신</button></div>
+<div id="facts"></div><label id="multiple">현재 PER 기준 할인 가정 <select id="discount"><option>5</option><option selected>10</option><option>15</option><option>20</option><option>30</option></select> %</label><div id="plan"></div>
+</section>
+<section class="pad"><div class="flex"><h2>점수의 근거</h2><small id="basis"></small></div><div id="adjust"></div><div id="analysis"></div></section>
+</div></div>
+<section class="pad xbox wide" id="etfbox" hidden></section>
+<section class="pad xbox wide" id="security" hidden></section>
+<section class="pad xbox wide" id="materials" hidden></section>
+<section class="pad xbox wide" id="sectors" hidden></section>
+<section class="pad about"><details><summary>모델과 시세 출처 · 사용 안내</summary>
+<p>점수는 현재 종목의 일봉을 이용해 계산합니다. 금리·만기 조정은 현재 시점만 반영합니다. 당일 진행 중인 봉도 들어가며 장중 바뀔 수 있습니다. 분봉·4시간봉 선택은 차트에만 적용됩니다. 표의 등락률은 직전 일봉 종가 대비입니다. 분봉과 일봉의 공급자, 세션이나 시각이 다를 수 있습니다.</p>
+<p>AI 45% · 최근 1·5·20일 수익률, 20일 변동성, 20일선 이격, 상대 거래량을 표준화한 뒤 가장 가까운 과거 25개 사례를 찾습니다. 그중 5거래일 뒤 종가가 높았던 비율을 사용합니다. 과거 구간이 겹칠 수 있고 실제 미래 확률이나 검증 수익률을 뜻하지 않습니다.</p>
+<p>기술 점수 35% · 한국 주식 스캐너의 추세, 모멘텀, 거래량, 위치, 위험 점수를 사용합니다. 전환 조건 20% · 50 + 10 × (반등 개수 − 하락 개수)로 계산합니다. 세 값을 가중 평균한 뒤 10으로 나누고 올림합니다. 동점은 가중 평균 순입니다. 비교용 점수이며 주문 기능은 없습니다.</p>
+<p><b>단디 0.6에서 더한 것</b> · 코인: 청산 예상 자리(미결제약정 변화와 가정한 레버리지로 만든 추정), 바이낸스·바이비트·OKX 실제 강제청산, 펀딩비·롱숏 비율·미결제약정, 미국 현물 ETF 순유입(파사이드)과 거래대금, 업비트 김치 프리미엄. 나스닥 선물·코인: 보안·해킹·양자 점검(DeFiLlama 해킹 기록, 확인한 논문·문서, 사이버보안·양자 종목 흐름, 뉴스). 한국·미국 주식: AI 원자재·전력 흐름과 2027 거래대금 후보 섹터(전망 글과 지금 거래대금 증가를 겹쳐 봄). 과거 자료 시험에서 다음 방향을 꾸준히 맞히지 못한 지표(펀딩비 극단, ETF 순유입)는 점수에 넣지 않고 위험 단서로만 씁니다. 새 지표는 점수(1~10점)를 바꾸지 않습니다.</p><p id="provider"></p><p>노란 ★은 거래량 1.25배 이상과 돌파 또는 추세 교차 후 강한 종가가 겹친 시점입니다. 차트 화살표는 마지막 봉을 제외하고 5·20봉 평균 교차와 종가 방향 일치(거래량 20봉 평균의 80% 이상), 또는 직전 20봉 고저 돌파(125% 이상) 시 표시합니다. 같은 방향 5봉 이내 반복은 생략합니다. 4시간봉은 코인 외에는 시장 시작 기준으로 30분봉을 묶어 장 끝의 짧은 봉을 포함합니다. 선택한 차트는 15초마다, 전체 순위는 5분마다 조회합니다. 한국·미국은 지원 종목의 네이버 체결가를 별도로 조회합니다. 코인은 연결되면 실시간 봉을 수신하고, 미연결 시 3초 간격으로 최근 체결가를 조회합니다. 장 마감·휴장·시세 지연 시 마지막 값이 남습니다. 내장 자료는 갱신 실패 시 참고용입니다. 급등락·분할·선물 월물 교체로 지표가 왜곡될 수 있습니다. 이 점수만으로 매매를 결정하지 마세요.</p>
+<p id="refs"></p></details></section>
+<footer><b>단디 AI 점수판 v0.6.0 · 무료 · 만든이 단디</b>　·　원본: 코덱스가 만든 AI Score Lab 0.5　·　공부용 자료이며 매매 권유가 아닙니다　·　 <a href="https://www.tradingview.com/" target="_blank" rel="noopener">TradingView Lightweight Charts™</a> © 2025 TradingView, Inc.　<a href="/LICENSE" target="_blank">Apache 2.0</a></footer>
+</main><script src="chart.js"></script><script src="ks.js"></script><script src="zones.js"></script><script src="scan.js"></script><script src="coin.js"></script><script src="ui.js"></script><script src="risk.js"></script><script src="extra.js"></script><script src="research.js"></script></html>
