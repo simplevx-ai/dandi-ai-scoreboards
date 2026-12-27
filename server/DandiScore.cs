@@ -42,7 +42,7 @@ class Data
 
 static class Program
 {
-    const string Ping = "DandiScore-06";
+    const string Ping = "DandiScore-07";
     const string UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/132.0.0.0 Safari/537.36";
     static readonly JavaScriptSerializer J = new JavaScriptSerializer { MaxJsonLength = int.MaxValue, RecursionLimit = 256 };
     static readonly Regex Valid = new Regex("^(kr:[0-9]{6}|fu:[A-Z0-9]{1,6}=F|us:[A-Z][A-Z0-9-]{0,9}|co:[A-Z0-9]{2,15}|sp:[A-Z0-9]{2,15})$");
@@ -877,6 +877,27 @@ static class Program
                 Interlocked.Exchange(ref last, Now());
                 byte[] body = null;
                 string type = Types[".json"];
+                // 단디 잠금(0.7): 비밀번호를 넣기 전에는 첫 화면 대신 비밀번호 창, 자료는 주지 않는다
+                if (path == "/license" || path == "/unlock")
+                {
+                    var st = path == "/unlock" ? DandiLock.Unlock(Q(q, "c")) : DandiLock.Status();
+                    st["Ver"] = Info.Ver;
+                    if (path == "/unlock") Log("비밀번호 " + (true.Equals(st["Ok"]) ? "맞음 " + st["State"] : "틀림"));
+                    Send(ns, 200, type, Json(st), false);
+                    return;
+                }
+                bool page = path == "/" || path == "/index.html";
+                bool open = path == "/ping" || path == "/market" || (!page && path.Contains("."));
+                if (!open && !DandiLock.IsOpen())
+                {
+                    if (page)
+                    {
+                        if (!pageSeen) { pageSeen = true; Log("첫 화면 요청 받음(비밀번호 창)"); }
+                        Send(ns, 200, Types[".html"], Resource("lock.html"), true);
+                    }
+                    else Send(ns, 403, Types[""], Encoding.UTF8.GetBytes("locked"), false);
+                    return;
+                }
                 try
                 {
                 switch (path)
@@ -1025,16 +1046,25 @@ static class Program
         else
         {
             Open(url);
-            // 엣지를 강제로 끈 직후 켜면 창이 하얗게만 남는 일이 있다(가상 윈도우 11 시험 12-27, F5로 풀림).
-            // 다시 열면 하얀 창만 하나 더 생겨서, 기록만 남긴다.
-            new Thread(() => { Thread.Sleep(30000); if (!pageSeen) Log("30초 동안 첫 화면 요청 없음(창이 하얗다면 F5)"); }) { IsBackground = true }.Start();
+            // 엣지가 막 켜지는 중(PC 켠 직후·엣지를 강제로 끈 직후)이면 창만 뜨고 화면을 요청하지 않는 일이 있다
+            // (가상 윈도우 11 시험 12-27). 0.7: 45초 안에 요청이 없으면 한 번 더 연다 — 두 번째는 열렸다.
+            new Thread(() =>
+            {
+                Thread.Sleep(45000);
+                if (pageSeen) return;
+                Log("45초 동안 첫 화면 요청 없음 → 창을 한 번 더 엶");
+                Open(url);
+                Thread.Sleep(60000);
+                if (!pageSeen) Log("다시 연 뒤에도 첫 화면 요청 없음(창이 하얗다면 F5)");
+            }) { IsBackground = true }.Start();
         }
         var watch = new Thread(() =>
         {
             while (true)
             {
                 Thread.Sleep(30000);
-                if (Now() - Interlocked.Read(ref last) > 300) { Log("5분 동안 요청이 없어 끝냄"); Environment.Exit(0); }
+                // 화면이 한 번도 안 열렸으면 F5로 살릴 수 있게 30분 기다린다
+                if (Now() - Interlocked.Read(ref last) > (pageSeen || serveOnly ? 300 : 1800)) { Log((pageSeen || serveOnly ? "5분" : "30분") + " 동안 요청이 없어 끝냄"); Environment.Exit(0); }
             }
         }) { IsBackground = true };
         watch.Start();

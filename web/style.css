@@ -12,6 +12,10 @@ button,select,input{font:inherit;color:inherit;border:1px solid #dae2ea;backgrou
 
 #focusStar{margin-left:9px;background:#fff6ce;color:#684700;border:1px solid #f3db74;font-size:12px;padding:5px 9px}
 
+/* 단디 0.7: 사용 기간 */
+.head strong,nav a{white-space:nowrap}@media(max-width:1280px){#lic:not(:empty)+#clock{display:none}}
+#lic{margin-left:auto;color:#c9d8e8;font-size:13px;white-space:nowrap}#lic:empty{display:none}#lic:not(:empty)+#clock{margin-left:14px}#lic.warn{color:#ffd08a}
+@media(max-width:850px){#lic{font-size:12px}}@media(max-width:480px){#lic:not(:empty)+#clock{display:none}}
 /* 단디 0.6 추가 */
 header{background:#162848}.brand{display:flex;align-items:center;gap:10px}.brand img{border-radius:8px;box-shadow:0 0 0 2px #64e2c8}
 .xbox{font-size:13px}.wide{margin-top:16px}.xbox h3{font-size:15px;margin:14px 0 6px;letter-spacing:-.04em}.xbox p{margin:6px 0;color:#415871}.xbox a{color:#056d72;overflow-wrap:anywhere}

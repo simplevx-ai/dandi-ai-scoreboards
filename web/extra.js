@@ -1,5 +1,5 @@
 'use strict';
-// 단디 AI 점수판 0.6 추가 화면 (무료 · 만든이 단디)
+// 단디 AI 점수판 0.6~0.7 추가 화면 (무료 · 만든이 단디)
 // 코인: 청산 예상 자리(추정)·실제 청산 3곳·펀딩/롱숏/미결제·미국 현물 ETF 자금과 거래대금·김치 프리미엄
 // 나스닥 선물·코인: 보안·해킹·양자 점검   /   한국·미국 주식: AI 원자재와 2027 거래대금 후보 섹터
 // 과거 자료 시험에서 방향을 꾸준히 맞히지 못한 지표는 점수에 넣지 않고 '위험 단서'로만 쓴다(tools/검증결과.md).
@@ -332,4 +332,20 @@ function afterBatch(){if(m==='kr'||m==='us')loadSectors()}
  }
  if(coinMarket||m==='fu'){setTimeout(loadSecurity,2500);every(loadSecurity,3600000)}
  if(m==='kr'||m==='us'){setTimeout(loadMaterials,1500);every(loadSectors,1800000);every(loadMaterials,1800000)}
+})();
+
+// 단디 0.7: 맨 위에 사용 기간을 보이고, 기간이 끝나면 화면을 다시 열어 비밀번호 창으로 간다
+(function(){
+ const el=document.getElementById('lic');
+ async function lic(){
+  try{
+   const L=await (await fetch('/license',{cache:'no-store'})).json();
+   if(L.State==='locked'){location.reload();return}
+   if(!el)return;
+   if(L.State==='unlimited'){el.textContent='사용 기간 무제한';el.className=''}
+   else{const d=new Date(L.Until);el.textContent=`사용 ${d.getMonth()+1}월 ${d.getDate()}일까지 · ${L.Left}일 남음`;el.className=L.Left<=3?'warn':''}
+   el.title=L.Text;
+  }catch(e){}
+ }
+ lic();setInterval(lic,600000);
 })();

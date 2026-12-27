@@ -4,7 +4,7 @@
 # 윈도우에 기본으로 있는 C# 컴파일러(.NET Framework 4, csc.exe)를 쓴다. 화면 파일(web/*)은 gzip으로 줄여 exe 안에 넣는다.
 import calendar, gzip, json, os, shutil, subprocess, sys, tempfile, time, urllib.request
 
-VER = '0.6.0'
+VER = '0.7.0'
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WEB = os.path.join(ROOT, 'web')
 CSC = r'C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe'
@@ -63,7 +63,7 @@ def main():
         for code, port, name, label in MARKETS:
             icodir = os.path.join(tmp, 'icon_' + code)
             subprocess.check_call(['powershell', '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File',
-                                   os.path.join(ROOT, 'tools', '아이콘만들기.ps1'), '-Label', label, '-Out', icodir],
+                                   os.path.join(ROOT, 'tools', '아이콘만들기.ps1'), '-Market', code, '-Label', label, '-Out', icodir],
                                   stdout=subprocess.DEVNULL)
             vcs = os.path.join(tmp, 'Version_%s.cs' % code)
             title = '단디 AI 점수판 · ' + TITLE[code]
@@ -79,8 +79,8 @@ def main():
             built = os.path.join(tmp, code + '.exe')
             subprocess.check_call([CSC, '/nologo', '/target:winexe', '/codepage:65001', '/optimize+', '/platform:anycpu',
                                    '/win32icon:' + os.path.join(icodir, 'app.ico'),
-                                   '/r:System.Web.Extensions.dll', '/r:System.Windows.Forms.dll', '/r:System.Xml.dll', '/r:System.Core.dll',
-                                   '/out:' + built, os.path.join(ROOT, 'server', 'DandiScore.cs'), vcs] + res)
+                                   '/r:System.Web.Extensions.dll', '/r:System.Windows.Forms.dll', '/r:System.Security.dll', '/r:System.Xml.dll', '/r:System.Core.dll',
+                                   '/out:' + built, os.path.join(ROOT, 'server', 'DandiScore.cs'), os.path.join(ROOT, 'server', 'DandiLock.cs'), vcs] + res)
             shutil.copyfile(built, exe)
             shutil.copyfile(os.path.join(icodir, 'icon-256.png'), os.path.join(tmp, 'icon-%s.png' % code))
             print('만듦', os.path.basename(exe), os.path.getsize(exe), '바이트')

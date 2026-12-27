@@ -38,7 +38,7 @@ function save(){try{localStorage.setItem(key,JSON.stringify({stars:[...stars],ex
 let all=[],current,only=false,tf='1d',auto=true,busy=false,active=0,timer,ws,stream=false,generation=0,selectedData,plotData=[],lastTick=0;
 $('nav').innerHTML=Object.entries(markets).map(([v,a])=>`<a class="${m===v?'active':''}" href="#${v}">${a[0]}</a>`).join('');
 window.onhashchange=()=>location.reload();
-document.title=$('title').textContent=label+' AI 점수판';$('eyebrow').textContent=en+'   /   단디 0.6';
+document.title=$('title').textContent=label+' AI 점수판';$('eyebrow').textContent=en+'   /   단디 0.7';
 $('summary').textContent=provider+'　·　일봉 기준 1~10점';$('query').placeholder='이름 검색 또는 '+hint;
 $('provider').textContent=provider+' · 가격은 제공처에 따라 지연될 수 있습니다. 조회 시각은 한국 시간, 일봉 날짜는 시장 기준(미국·선물은 뉴욕, 코인 선물은 UTC, 업비트는 한국 시간 09시 시작)입니다. 지수 선물의 표시 단위는 지수 포인트입니다.';
 $('refs').innerHTML='기존 도구　'+['korea-stock','price-zone','nasdaq-futures','coin-scanner'].map((x,i)=>`<a target="_blank" rel="noopener" href="https://simplevx-ai.github.io/${x}/">${['한국 주식','가격 위치','선물','코인'][i]}</a>`).join('　');

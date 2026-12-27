@@ -1,0 +1,29 @@
+<!DOCTYPE html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>단디 AI 점수판</title>
+<link rel="icon" href="logo.png">
+<style>
+*{box-sizing:border-box}html,body{height:100%}
+body{margin:0;display:grid;place-items:center;background:#102239;color:#eef3f9;font:16px/1.6 "Pretendard","Malgun Gothic",Arial,sans-serif;letter-spacing:-.02em;word-break:keep-all}
+main{width:min(420px,92vw);background:#162848;border:1px solid #2f4b6b;border-radius:16px;padding:32px 28px 22px;text-align:center}
+.logo{width:72px;height:72px;border-radius:16px}
+h1{font-size:24px;margin:14px 0 0;letter-spacing:-.04em;color:#fff}
+#mk{color:#64e2c8;font-weight:700;margin:0 0 16px;min-height:26px}
+#why{margin:0 0 16px;color:#d5e0ec}
+#f{display:flex;gap:8px}
+input{flex:1;min-width:0;font:inherit;font-size:22px;letter-spacing:.25em;text-align:center;padding:10px;border-radius:10px;border:1px solid #4a6a8e;background:#0c1b2e;color:#fff}
+#c{-webkit-text-security:disc}input:focus{outline:2px solid #64e2c8;outline-offset:2px}
+button{font:inherit;font-weight:700;padding:10px 20px;border-radius:10px;border:0;background:#64e2c8;color:#0c1b2e;cursor:pointer}
+button:hover{background:#86ecd7}button:disabled{opacity:.6;cursor:wait}
+#msg{min-height:26px;margin:12px 0 0;color:#ffc2b8}#msg.ok{color:#64e2c8}
+footer{margin-top:18px;font-size:13px;color:#a9bcd0}
+</style>
+<main>
+<img class="logo" src="logo.png" alt="단디">
+<h1>단디 AI 점수판</h1>
+<div id="mk"></div>
+<p id="why">비밀번호를 넣어 주세요. 넣은 비밀번호에 따라 쓸 수 있는 기간이 정해집니다.</p>
+<div id="f"><input id="c" type="text" inputmode="numeric" autocomplete="off" autocapitalize="off" spellcheck="false" data-lpignore="true" maxlength="16" aria-label="비밀번호" autofocus><button id="b" type="button">열기</button></div>
+<div id="msg" role="status"></div>
+<footer id="ft">무료 · 만든이 단디 · 공부용</footer>
+</main>
+<script src="lock.js"></script>
+</html>
